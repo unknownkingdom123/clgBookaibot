@@ -212,6 +212,9 @@ export class MemStorage implements IStorage {
       ...insertOtp, 
       id,
       isUsed: false,
+      email: insertOtp.email ?? null,
+      mobile: insertOtp.mobile ?? null,
+      userId: insertOtp.userId ?? null,
     };
     this.otps.set(id, otp);
     return otp;
@@ -249,7 +252,7 @@ export class MemStorage implements IStorage {
 
   async deleteExpiredOtps(): Promise<void> {
     const now = new Date();
-    for (const [id, otp] of this.otps) {
+    for (const [id, otp] of Array.from(this.otps.entries())) {
       if (new Date(otp.expiresAt) < now) {
         this.otps.delete(id);
       }
@@ -277,7 +280,7 @@ export class MemStorage implements IStorage {
   }
 
   async deleteUserSessions(userId: string): Promise<void> {
-    for (const [token, session] of this.sessions) {
+    for (const [token, session] of Array.from(this.sessions.entries())) {
       if (session.userId === userId) {
         this.sessions.delete(token);
       }
@@ -299,6 +302,11 @@ export class MemStorage implements IStorage {
       ...insertPdf,
       id,
       uploadedAt: new Date(),
+      author: insertPdf.author ?? null,
+      category: insertPdf.category ?? null,
+      description: insertPdf.description ?? null,
+      tags: insertPdf.tags ?? null,
+      fileSize: insertPdf.fileSize ?? null,
     };
     this.pdfs.set(id, pdf);
     return pdf;
@@ -332,7 +340,11 @@ export class MemStorage implements IStorage {
 
   async createExternalLink(insertLink: InsertExternalLink): Promise<ExternalLink> {
     const id = randomUUID();
-    const link: ExternalLink = { ...insertLink, id };
+    const link: ExternalLink = { 
+      ...insertLink, 
+      id,
+      description: insertLink.description ?? null,
+    };
     this.externalLinks.set(id, link);
     return link;
   }
